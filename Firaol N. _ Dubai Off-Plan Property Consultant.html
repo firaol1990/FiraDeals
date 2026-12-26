@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Firaol N. | Dubai Off-Plan Property Consultant</title>
+<meta name="claude:search" content="Portfolio and enquiry site for a Dubai off-plan property consultant. Visitors filter sample launches, estimate ROI and payment plan cash, compare investment corridors and request a strategy call. Dark charcoal layout with muted gold accents.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{colors:{ink:'#12161C',panel:'#1A2028',line:'#2C343F',paper:'#EEEBE3',mute:'#9BA4B0',gold:'#C4A46A'},fontFamily:{serif:['Newsreader','Georgia','serif'],sans:['Instrument Sans','system-ui','sans-serif']}}}}</script>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{background:#12161C}
+input,select{width:100%;accent-color:#C4A46A}
+.field{background:#12161C;border:1px solid #2C343F;border-radius:6px;padding:12px;color:#EEEBE3}
+:focus-visible{outline:2px solid #C4A46A;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body class="font-sans text-paper antialiased">
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide-react@0.383.0/dist/umd/lucide-react.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState}=React;
+const {Menu,X,MessageCircle,Play,Instagram,Youtube,Linkedin,Music2,Check}=LucideReact;
+
+// EDIT: your real contact details
+const PHONE='971500000000', EMAIL='hello@example.com';
+const SOCIAL=[[Instagram,'Instagram','https://instagram.com/'],[Music2,'TikTok','https://tiktok.com/'],[Youtube,'YouTube','https://youtube.com/'],[Linkedin,'LinkedIn','https://linkedin.com/']];
+const wa=t=>`https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`;
+const CALL=wa('Hi Firaol, I would like to book a strategy call.');
+const aed=n=>'AED '+Math.round(n).toLocaleString('en-US');
+const ext={target:'_blank',rel:'noopener noreferrer'};
+const btn='inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold ';
+const gold=btn+'bg-gold text-ink hover:brightness-110', ghost=btn+'border border-line hover:border-gold';
+
+// EDIT: sample figures. Replace with verified developer data.
+const Y='High Rental Yield',C='Capital Appreciation',P='Post-Handover Payment Plans';
+const PROJECTS=[
+['Sample Residence A','Samana','Arjan',750000,1450,'1% monthly','Q4 2028',[Y,P]],
+['Sample Residence B','Binghatti','JVC',820000,1500,'70/30','Q2 2028',[Y]],
+['Sample Residence C','Danube','Dubai South',900000,1350,'1% monthly','Q1 2029',[C,P]],
+['Sample Residence D','Sobha','MBR City',1600000,2300,'60/40','Q4 2029',[C]],
+['Sample Residence E','Imtiaz','DLRC',680000,1200,'60/40 post-handover','Q3 2028',[Y,P]],
+['Sample Tower F','Sobha','Dubai Maritime City',2100000,2600,'60/40','Q2 2029',[C]]];
+const CORRIDORS=[
+['Dubai South',['Al Maktoum Airport expansion','Logistics employment'],'Long-horizon growth tied to the airport build-out.'],
+['Downtown Jebel Ali',['Metro Red Line access','Jebel Ali job base'],'Rental demand from nearby trade and industry.'],
+['JVC and Arjan',['Deep tenant pool','Mid-market pricing'],'Liquid studios and one-beds. Watch incoming supply.'],
+['Dubai Maritime City',['Waterfront supply','Central location'],'Premium pricing that needs careful benchmarking.'],
+['Dubailand and DLRC',['Value entry price','Road links'],'Lower ticket sizes with yield as the main case.'],
+['MBR City',['Master-planned villas','Near Downtown'],'End-user appeal and capital preservation.']];
+const VIDEOS=['Bulk studio portfolio vs. single villa','Why price per sq.ft matters more than launch discounts','What a 1% monthly plan really costs'];
+
+const H=({children,sub})=><div className="mb-10 max-w-2xl"><h2 className="font-serif text-3xl md:text-5xl leading-tight">{children}</h2>{sub&&<p className="mt-3 text-mute">{sub}</p>}</div>;
+const Section=({id,children})=><section id={id} className="border-t border-line py-16 md:py-24"><div className="mx-auto max-w-6xl px-5">{children}</div></section>;
+
+function Slider({label,v,set,min,max,step=1,show}){return <label className="block"><span className="flex justify-between gap-3 text-sm"><span className="text-mute">{label}</span><b className="tabular-nums">{show||v}</b></span><input type="range" min={min} max={max} step={step} value={v} onChange={e=>set(+e.target.value)} className="mt-2"/></label>}
+
+function Calculator(){
+ const [s,setS]=useState({price:1000000,down:20,paid:60,yld:7,size:600,fee:15,hold:5,g:4,build:3});
+ const f=(k,label,min,max,step,show)=><Slider label={label} v={s[k]} set={v=>setS({...s,[k]:v})} min={min} max={max} step={step} show={show}/>;
+ const paid=Math.max(s.paid,s.down)/100, costs=s.price*.04+5000;
+ const upfront=s.price*s.down/100+costs, net=s.price*s.yld/100-s.fee*s.size, roi=net/(s.price+costs)*100;
+ const atHand=s.price*Math.pow(1+s.g/100,s.build), equity=atHand-s.price*(1-paid);
+ const total=net*s.hold+atHand*Math.pow(1+s.g/100,s.hold)-s.price-costs;
+ return <div className="grid lg:grid-cols-2 gap-8">
+  <div className="space-y-5">
+   {f('price','Property price',400000,10000000,50000,aed(s.price))}
+   {f('down','Down payment',5,50,5,s.down+'%')}
+   {f('paid','Paid by handover',20,100,5,Math.round(paid*100)+'%')}
+   {f('yld','Expected gross rental yield',3,12,.25,s.yld+'%')}
+   {f('size','Unit size',300,5000,50,s.size+' sq.ft')}
+   {f('fee','Annual service charge per sq.ft',5,40,1,'AED '+s.fee)}
+   {f('build','Years until handover',1,5,1,s.build)}
+   {f('g','Assumed annual price change',-5,10,.5,s.g+'%')}
+   {f('hold','Hold period after handover',1,10,1,s.hold+' years')}
+  </div>
+  <div aria-live="polite" className="rounded-xl bg-panel border border-line p-6 self-start lg:sticky lg:top-24">
+   {[['Upfront cash required',aed(upfront),'Down payment, 4% DLD fee and about AED 5,000 in admin fees'],['Estimated net annual rent',aed(net),'After service charges'],['Net ROI',roi.toFixed(2)+'%','Net rent over price plus purchase costs'],['Projected equity at handover',aed(equity),'Projected value less unpaid balance'],[`Projected total gain, ${s.hold}-year hold`,aed(total),'Net rent plus price change, less purchase costs']].map(([a,b,c])=>
+    <div key={a} className="border-b border-line last:border-0 py-4"><div className="text-sm text-mute">{a}</div><div className="font-serif text-3xl text-gold tabular-nums">{b}</div><div className="text-xs text-mute">{c}</div></div>)}
+   <p className="mt-3 text-xs text-mute">Estimate only. Excludes vacancy, management, mortgage and selling costs. Returns are not guaranteed.</p>
+  </div></div>}
+
+function App(){
+ const [open,setOpen]=useState(false),[tab,setTab]=useState('All');
+ const [form,setForm]=useState({name:'',contact:'',budget:'AED 750k to 1.5M',goal:'Rental Yield',project:''}),[err,setErr]=useState(''),[sent,setSent]=useState(false);
+ const up=k=>e=>{setForm({...form,[k]:e.target.value});setErr('');setSent(false)};
+ const nav=[['Featured Launches','launches'],['Investment Corridors','corridors'],['ROI Calculator','calculator'],['Insights','insights'],['Contact','contact']];
+ const go=id=>document.getElementById(id).scrollIntoView();
+ const msg=`Hi Firaol, I'm ${form.name}. Contact: ${form.contact}. Budget: ${form.budget}. Goal: ${form.goal}.${form.project?` Please send floor plans and ROI sheet for ${form.project}.`:''}`;
+ const submit=e=>{if(!form.name.trim()||!form.contact.trim()){e.preventDefault();setErr('Add your name and a WhatsApp number or email.')}else setSent(true)};
+ return <>
+ <header className="sticky z-20 bg-ink/95 backdrop-blur border-b border-line" style={{top:'env(safe-area-inset-top,0px)'}}>
+  <div className="mx-auto max-w-6xl px-5 h-[72px] flex items-center justify-between gap-4">
+   <a href="#top" className="font-serif text-2xl">Firaol N.</a>
+   <nav className="hidden lg:flex gap-6 text-sm text-mute">{nav.map(([n,i])=><a key={i} href={'#'+i} className="hover:text-paper">{n}</a>)}</nav>
+   <div className="flex items-center gap-3"><a href={CALL} {...ext} className={gold+' !px-3 !py-2'}>Book a Strategy Call</a><button className="lg:hidden" aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div>
+  </div>
+  {open&&<nav className="lg:hidden border-t border-line px-5 py-2">{nav.map(([n,i])=><a key={i} href={'#'+i} onClick={()=>setOpen(false)} className="block py-3">{n}</a>)}</nav>}
+ </header>
+ <main id="top">
+  <div className="mx-auto max-w-6xl px-5 py-16 md:py-24 grid lg:grid-cols-5 gap-12 items-center">
+   <div className="lg:col-span-3">
+    <h1 className="font-serif text-4xl md:text-6xl leading-[1.08]">Data-Backed Off-Plan Real Estate Advisory in Dubai.</h1>
+    <p className="mt-6 text-lg text-mute max-w-xl">Helping local and international investors secure high-yield residential and commercial units through infrastructure-driven corridor analysis, payment plan structuring, and price-per-sq-ft benchmarking.</p>
+    <div className="mt-8 flex flex-wrap gap-3"><button onClick={()=>go('launches')} className={gold}>Explore High-Yield Launches</button><a href={CALL} {...ext} className={ghost}><MessageCircle size={18}/>WhatsApp Direct</a></div>
+   </div>
+   <figure className="lg:col-span-2 rounded-xl bg-panel border border-line p-6">
+    <figcaption className="font-serif text-xl mb-4">Price per sq.ft benchmark<span className="block font-sans text-xs text-mute">AED, illustrative figures from the sample launches</span></figcaption>
+    {[...PROJECTS].sort((a,b)=>a[4]-b[4]).map(p=><div key={p[0]} className="mb-3"><div className="flex justify-between text-sm"><span>{p[2]}</span><span className="tabular-nums">{p[4].toLocaleString()}</span></div><div className="mt-1 h-1.5 bg-line"><div className="h-full bg-gold" style={{width:p[4]/26+'%'}}/></div></div>)}
+   </figure>
+  </div>
+  <div className="border-t border-line bg-panel"><div className="mx-auto max-w-6xl px-5 py-6 grid md:grid-cols-3 gap-4 text-sm">{[['Corridors covered','Dubai South, JVC, Arjan, DLRC, MBR City'],['Direct developer access','Launch pricing and availability from the source'],['Zero brokerage fee on off-plan','No buyer commission on off-plan purchases']].map(([a,b])=><div key={a}><b className="text-gold">{a}</b><p className="text-mute">{b}</p></div>)}</div></div>
+
+  <Section id="launches"><H sub="Sample listings for layout. Prices, plans and dates are placeholders, not live offers.">Featured off-plan launches</H>
+   <div className="flex flex-wrap gap-2 mb-8">{['All',Y,C,P].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)} className={'rounded-full border px-4 py-2 text-sm '+(tab===t?'bg-paper text-ink border-paper':'border-line text-mute')}>{t}</button>)}</div>
+   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">{PROJECTS.filter(p=>tab==='All'||p[7].includes(tab)).map(([n,d,a,price,psf,plan,date])=><article key={n} className="rounded-xl border border-line bg-panel p-5 flex flex-col">
+    <h3 className="font-serif text-2xl">{n}</h3><p className="text-sm text-mute">{d}, {a}</p>
+    <dl className="my-5 text-sm divide-y divide-line">{[['Starting price',aed(price)],['Avg. price/sq.ft','AED '+psf.toLocaleString()],['Payment plan',plan],['Est. handover',date]].map(([k,v])=><div key={k} className="flex justify-between gap-3 py-2"><dt className="text-mute">{k}</dt><dd className="text-right">{v}</dd></div>)}</dl>
+    <button onClick={()=>{setForm({...form,project:`${n} (${d}, ${a})`});setSent(false);go('contact')}} className={ghost+' mt-auto'}>Request Floor Plans & ROI Sheet</button></article>)}</div>
+  </Section>
+
+  <Section id="calculator"><H sub="Test a unit before you reserve it. Move the sliders to match the developer’s offer.">ROI and payment plan calculator</H><Calculator/></Section>
+
+  <Section id="corridors"><H sub="Where infrastructure and supply shape the investment case.">Dubai investment corridors</H>
+   <div>{CORRIDORS.map(([n,tags,t])=><div key={n} className="grid md:grid-cols-3 gap-3 border-b border-line py-6"><h3 className="font-serif text-2xl">{n}</h3><div className="flex flex-wrap gap-2 content-start">{tags.map(x=><span key={x} className="rounded border border-gold/40 text-gold text-xs px-2 py-1">{x}</span>)}</div><p className="text-sm text-mute">{t}</p></div>)}</div>
+  </Section>
+
+  <Section id="insights"><H sub="60-second market breakdowns.">Insights</H>
+   <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">{VIDEOS.map((t,i)=><a key={t} href={SOCIAL[i][2]} {...ext} className="relative aspect-[9/16] rounded-xl border border-line overflow-hidden flex flex-col justify-between p-5 hover:border-gold" style={{background:`linear-gradient(${160+i*25}deg,#2A3441,#12161C 75%)`}}><span className="text-xs text-mute">0:60</span><Play className="self-center text-gold" size={44}/><span className="font-serif text-2xl leading-snug">{t}</span></a>)}</div>
+  </Section>
+
+  <Section id="contact"><div className="grid lg:grid-cols-2 gap-10">
+   <div><H sub="A focused conversation about your money, timeline and risk, with no brochure pitch.">Book a 15-minute portfolio call</H>
+    <ul className="space-y-4">{['A shortlist of corridors that fit your budget and goal','Price per sq.ft compared with nearby stock','A payment plan cash-flow view through handover','The main risks: supply, delay and resale restrictions'].map(x=><li key={x} className="flex gap-3"><Check className="text-gold shrink-0" size={20}/>{x}</li>)}</ul></div>
+   <div className="rounded-xl bg-panel border border-line p-6 space-y-4">
+    {form.project&&<p className="text-sm text-gold">Requesting floor plans and ROI sheet: {form.project}</p>}
+    <label className="block text-sm">Name<input className="field mt-1" value={form.name} onChange={up('name')}/></label>
+    <label className="block text-sm">WhatsApp or email<input className="field mt-1" value={form.contact} onChange={up('contact')}/></label>
+    <label className="block text-sm">Budget range<select className="field mt-1" value={form.budget} onChange={up('budget')}>{['Under AED 750k','AED 750k to 1.5M','AED 1.5M to 3M','AED 3M and above'].map(o=><option key={o}>{o}</option>)}</select></label>
+    <label className="block text-sm">Investment goal<select className="field mt-1" value={form.goal} onChange={up('goal')}>{['Rental Yield','Capital Growth','End-Use'].map(o=><option key={o}>{o}</option>)}</select></label>
+    {err&&<p role="alert" className="text-sm text-red-300">{err}</p>}
+    <a href={wa(msg)} {...ext} onClick={submit} className={gold+' w-full'}>Send request on WhatsApp</a>
+    {sent&&<p role="status" className="text-sm text-mute">WhatsApp should open with your details. Press send there to finish.</p>}
+   </div></div>
+  </Section>
+ </main>
+ <footer className="border-t border-line"><div className="mx-auto max-w-6xl px-5 pt-10 pb-24 grid md:grid-cols-3 gap-6 text-sm text-mute">
+  <div><b className="font-serif text-xl text-paper">Firaol N.</b><p>Dubai Off-Plan Property Consultant<br/>Dubai, UAE</p></div>
+  <div><a className="block" href={'mailto:'+EMAIL}>{EMAIL}</a><a className="block" href={wa('Hi Firaol')} {...ext}>+{PHONE}</a><div className="flex gap-4 mt-3">{SOCIAL.map(([I,n,u])=><a key={n} href={u} {...ext} aria-label={n} className="hover:text-gold"><I size={20}/></a>)}</div></div>
+  <p className="text-xs">RERA BRN: [number]. Brokerage: [name, ORN]. Information is general and not financial advice. Prices, availability and handover dates are subject to developer confirmation.</p>
+ </div></footer>
+ <a href={CALL} {...ext} aria-label="Chat on WhatsApp" className="fixed right-4 z-30 rounded-full bg-emerald-600 p-4 text-white shadow-lg" style={{bottom:'calc(16px + env(safe-area-inset-bottom,0px))'}}><MessageCircle/></a>
+ </>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
